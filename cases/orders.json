@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "taskId": "SP-01",
+  "columns": [
+    "orderId",
+    "channel",
+    "buyerId",
+    "amountFen"
+  ],
+  "before": [
+    [
+      "o1",
+      "A",
+      "001",
+      10000
+    ],
+    [
+      "o2",
+      "A",
+      "002",
+      8000
+    ],
+    [
+      "o3",
+      "B",
+      "003",
+      10000
+    ],
+    [
+      "o4",
+      "B",
+      "004",
+      9000
+    ]
+  ],
+  "target": "mean_per_buyer",
+  "candidate": "mean_per_order",
+  "edit": {
+    "op": "append",
+    "row": [
+      "o5",
+      "A",
+      "001",
+      4000
+    ]
+  }
+}

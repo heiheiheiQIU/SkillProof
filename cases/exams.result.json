@@ -1,0 +1,71 @@
+{
+  "status": "distinguished",
+  "groups": {
+    "all": {
+      "students": 3,
+      "passedStudents": 3,
+      "attempts": 4,
+      "passedAttempts": 3
+    }
+  },
+  "targetValue": [
+    1,
+    1
+  ],
+  "candidateValue": [
+    3,
+    4
+  ],
+  "targetRank": null,
+  "candidateRank": null,
+  "rankingReversed": false,
+  "reason": "different_counting_unit",
+  "relation": null,
+  "schemaVersion": 1,
+  "taskId": "SP-02",
+  "beforeGroups": {
+    "all": {
+      "students": 3,
+      "passedStudents": 2,
+      "attempts": 3,
+      "passedAttempts": 2
+    }
+  },
+  "beforeDifferent": false,
+  "beforeTarget": [
+    2,
+    3
+  ],
+  "beforeCandidate": [
+    2,
+    3
+  ],
+  "suggestedRow": [
+    "A",
+    0
+  ],
+  "replay": {
+    "status": "same_on_input",
+    "groups": {
+      "all": {
+        "students": 3,
+        "passedStudents": 3,
+        "attempts": 4,
+        "passedAttempts": 3
+      }
+    },
+    "targetValue": [
+      1,
+      1
+    ],
+    "candidateValue": [
+      1,
+      1
+    ],
+    "targetRank": null,
+    "candidateRank": null,
+    "rankingReversed": false,
+    "reason": null,
+    "relation": null
+  }
+}

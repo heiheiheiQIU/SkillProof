@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "taskId": "SP-02",
+  "columns": [
+    "studentId",
+    "score"
+  ],
+  "before": [
+    [
+      "A",
+      80
+    ],
+    [
+      "B",
+      70
+    ],
+    [
+      "C",
+      40
+    ]
+  ],
+  "target": "pass_per_student",
+  "candidate": "pass_per_attempt",
+  "edit": {
+    "op": "append",
+    "row": [
+      "C",
+      65
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "status": "distinguished",
+  "groups": {
+    "A": {
+      "sumFen": 22000,
+      "buyers": 2,
+      "orders": 3
+    },
+    "B": {
+      "sumFen": 19000,
+      "buyers": 2,
+      "orders": 2
+    }
+  },
+  "targetValue": {
+    "A": [
+      11000,
+      1
+    ],
+    "B": [
+      9500,
+      1
+    ]
+  },
+  "candidateValue": {
+    "A": [
+      22000,
+      3
+    ],
+    "B": [
+      9500,
+      1
+    ]
+  },
+  "targetRank": "A_above_B",
+  "candidateRank": "B_above_A",
+  "rankingReversed": true,
+  "reason": "different_denominator",
+  "relation": {
+    "id": "repeat_buyer_increment",
+    "holds": false
+  },
+  "schemaVersion": 1,
+  "taskId": "SP-01",
+  "beforeGroups": {
+    "A": {
+      "sumFen": 18000,
+      "buyers": 2,
+      "orders": 2
+    },
+    "B": {
+      "sumFen": 19000,
+      "buyers": 2,
+      "orders": 2
+    }
+  },
+  "beforeDifferent": false,
+  "beforeTarget": {
+    "A": [
+      9000,
+      1
+    ],
+    "B": [
+      9500,
+      1
+    ]
+  },
+  "beforeCandidate": {
+    "A": [
+      9000,
+      1
+    ],
+    "B": [
+      9500,
+      1
+    ]
+  },
+  "suggestedRow": [
+    "new0",
+    "B",
+    "003",
+    1
+  ],
+  "replay": {
+    "status": "same_on_input",
+    "groups": {
+      "A": {
+        "sumFen": 22000,
+        "buyers": 2,
+        "orders": 3
+      },
+      "B": {
+        "sumFen": 19000,
+        "buyers": 2,
+        "orders": 2
+      }
+    },
+    "targetValue": {
+      "A": [
+        11000,
+        1
+      ],
+      "B": [
+        9500,
+        1
+      ]
+    },
+    "candidateValue": {
+      "A": [
+        11000,
+        1
+      ],
+      "B": [
+        9500,
+        1
+      ]
+    },
+    "targetRank": "A_above_B",
+    "candidateRank": "A_above_B",
+    "rankingReversed": false,
+    "reason": null,
+    "relation": {
+      "id": "repeat_buyer_increment",
+      "holds": true
+    }
+  }
+}
