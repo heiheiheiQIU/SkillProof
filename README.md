@@ -73,3 +73,5 @@ result = evaluate(payload, reveal=False)
 - previous / new / remaining 分别是原先已发现、本次新发现和仍未发现的候选错误。expected 与 alternatives 采用 v1 分数编码。比较的是目标和各候选是否输出不同，未验证真实外部测试的断言或学生水平。
 - suggestedTests 每行单独追加到原表，不能串联。候选池枚举已有买家与 1、500、4000、10000 分，或已有学生与 0、59、60、100 分。合并相同覆盖集合，再按集合数量递增穷举，取覆盖所有可达遗漏的最少测试数。每题只有三种错误，非空覆盖集合最多七种。outsidePool 表示池内无法区分，不能推断普遍等价。没有全局金额最优或任意代码验证保证。
 - 仅供作答后复盘。暂未接入移动端或 HTTP，B/C 无需改动。回归命令 `python -m unittest -v`。
+
+[基线实验 01：方法、结果、复现与限制](experiments/README.md)
