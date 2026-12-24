@@ -9,6 +9,17 @@
 
 新克隆后从最新 main 创建自己的分支，把对应文档开头的指令交给 AI。已有个人分支就继续使用。浩霖提供启动命令后，愉哲用 4000 分和 500 分各联调一次，分别应出现排名反转和仅数值变化。两人只推个人分支，交队长合并。实名信息仅供内部协作，匿名参赛包排除内部文档。两端按同一待实现 HTTP 契约协作，当前可直接运行 Python 核心。
 
+## 队长整合
+
+[初赛项目计划书（匿名初稿）](docs/初赛项目计划书.md) 包含演示、基线局限和建议排期。提交前按实际进度更新。
+
+`python -m unittest -v test_contract` 默认离线比对两题快照。服务启动后，在仓库根目录另开 PowerShell 运行以下命令检查健康接口和六组 HTTP 响应。
+
+```powershell
+$env:SKILLPROOF_BASE_URL = "http://127.0.0.1:8000"
+try { python -m unittest -v test_contract } finally { Remove-Item Env:SKILLPROOF_BASE_URL }
+```
+
 ## 先运行
 
 仓库根目录执行。开发环境 Python 3.11.2，主流程只用标准库，不需要网络、密钥或数据库。
