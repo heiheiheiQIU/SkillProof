@@ -110,3 +110,5 @@ result = evaluate(payload, reveal=False)
 [自适应成绩反例与一分对照](experiments/adaptive.md) · python -m experiments.adaptive_eval
 
 [订单决策边界、最小性与对照实验](experiments/order_boundary.md) · python -m experiments.order_eval
+
+[主动诊断测试选择与固定顺序对照](experiments/diagnosis.md) · python -m diagnosis
