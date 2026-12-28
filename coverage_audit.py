@@ -47,14 +47,41 @@ def additions(task, rows):
                 yield [oid, c, buyer, amount]
 
 
-def cover(task, rows, missed):
+def representatives(task, rows):
+    """First witness per equivalent edit, in the original pool order."""
+    if task == "SP-01":
+        yield from additions(task, rows)
+        return
+    # For existing students the first score stays fixed. The possible changes
+    # depend only on ever passed, latest pass and the appended pass bit.
+    latest = {}
+    passed = set()
+    for student, score in rows:
+        latest[student] = score >= 60
+        if latest[student]:
+            passed.add(student)
+    seen = set()
+    for student in sorted(latest):
+        key = (student in passed, latest[student])
+        if key not in seen:
+            seen.add(key)
+            yield [student, 0]
+            yield [student, 60]
+
+
+def cover(task, rows, missed, *, exhaustive=False, trace=None):
     """Smallest set covering all reachable misses in this finite pool."""
     if not missed:
         return [], []
     witnesses = {}
-    for row in additions(task, rows):
+    candidates = additions if exhaustive else representatives
+    for row in candidates(task, rows):
+        if trace is not None:
+            trace.append(row)
         hits = frozenset(observed(rows + [row], task) & missed)
         if hits:
+            if not exhaustive and hits == missed:
+                return [row], []
             witnesses.setdefault(hits, row)
     reachable = set().union(*witnesses)
     for size in range(len(witnesses)+1):

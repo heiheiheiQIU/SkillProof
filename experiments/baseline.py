@@ -84,7 +84,7 @@ def experiment(task, rows):
         assert hit == expected_hits
     hidden = [held_out(task, rows, r) for r in pool]
     reachable = set.union(*hits)
-    chosen, outside = cover(task, rows, set(variants))
+    chosen, outside = cover(task, rows, set(variants), exhaustive=True)
     assert set(outside) == set(variants)-reachable
     assert 1 <= len(chosen) <= 2
     fixed = boundary(task, rows, pool)
