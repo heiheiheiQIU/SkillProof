@@ -94,3 +94,5 @@ result = evaluate(payload, reveal=False)
 [Pandas 静态识别与命令行演示](docs/Pandas静态识别.md) · 从单表达式或多行赋值识别候选口径并调用反例引擎。
 
 [局部修复与 Pandas 复验](docs/Pandas静态识别.md#局部修复与独立复验) · 命令行增加 --repair，默认关闭。
+
+[组合反例与最短性证明](docs/组合反例.md) · python -m window_search --window 2
