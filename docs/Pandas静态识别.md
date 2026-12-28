@@ -45,3 +45,17 @@ result = numerator / denominator
 - steps 按源码顺序列出结果依赖的赋值及最终表达式，字段为 line、name、state。末句是裸表达式时 name 为空。别名保留，无关赋值不展示。
 - candidateUnit、targetUnit 和 explanation 描述计算单位。beforeDifferent 与 editDifferent 分别表示原表与本次追加后的数值差异。仅后者为真且前者为假时可称为本次新发现的反例。排名反转单独读取 evaluation.rankingReversed。两次结果均相同也可能存在口径差异。
 - 本地分析输出含源码片段，避免写入公开日志。运行 python -m unittest -v test_evidence 复核定位、别名和揭晓条件。
+
+## 局部修复与独立复验
+
+```powershell
+'df.groupby("channel")["amountFen"].mean()' | python -m pandas_static orders --repair
+'(df["score"] >= 60).mean()' | python -m pandas_static exams --repair
+```
+
+Python 调用 analyze(source, data, reveal=True, repair=True)。仅在存在 evidence 时生成 repair。默认不启用，不修改源文件、HTTP 接口或目标规则。建议为 evidence.start 到 evidence.end 的单次替换，replacement 只包含新表达式。直接求均值时替换整个聚合，显式相除时仅替换分母。成绩题把按次均值替换为每人最高分是否及格的均值。可能留下不再引用的中间变量。
+
+- proposed 表示替换后整段代码重新通过静态分析且口径与目标一致。仅当 verification.status 为 passed 时展示“本组样例复验通过”。failed 表示出现数值不符。unverified 表示 Pandas 不可用或存在不兼容操作。后两者均不要自动应用。
+- unsupported_target 表示目标不是按买家人均或按学生曾通过率。manual_review 表示局部替换含注释或无法重新识别。
+- 复验器只将已验证的 AST 节点映射到预定义 Pandas 操作，不调用 eval、exec 或任意属性。每张表重新建 DataFrame，对照核心精确分数转成的数值。检查原表、用户编辑、不同于编辑的推荐行（如有）及两张固定回归表。订单覆盖跨渠道同名买家、同渠道多买家复购，考试覆盖 59 到 60 及通过后多次失败。
+- 复验独立于 replay 的目标规则切换，但共用静态语法和目标计算。仅验证有限输入的统计值，不保证原始 Python 运行环境、变量副作用、输出元数据或所有输入正确。运行 python -m unittest -v test_repair 复核。

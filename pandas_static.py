@@ -41,7 +41,7 @@ def _recognize(source, context):
     return {"status": "recognized", "taskId": key[0], "candidate": key[1]}
 
 
-def analyze(source, data, *, reveal=False):
+def analyze(source, data, *, reveal=False, repair=False):
     context = {}
     match = _recognize(source, context)
     if match["status"] != "recognized":
@@ -57,11 +57,15 @@ def analyze(source, data, *, reveal=False):
             and payload["target"] != payload["candidate"]):
         result["evidence"] = evidence(source, context["statements"], context["states"],
                                       payload, evaluation)
+        if repair:
+            from pandas_repair import propose
+            result["repair"] = propose(source, payload, result["evidence"], evaluation["suggestedRow"])
     return result
 
 
 if __name__ == "__main__":
     from demo import example
-    if len(sys.argv) != 2 or sys.argv[1] not in ("orders", "exams"):
-        sys.exit("usage: python -m pandas_static orders|exams < expression.txt")
-    print(json.dumps(analyze(sys.stdin.read(2049), example(sys.argv[1]), reveal=True), indent=2))
+    repair = sys.argv[2:] == ["--repair"]
+    if len(sys.argv) != 2 + int(repair) or sys.argv[1] not in ("orders", "exams"):
+        sys.exit("usage: python -m pandas_static orders|exams [--repair] < expression.txt")
+    print(json.dumps(analyze(sys.stdin.read(2049), example(sys.argv[1]), reveal=True, repair=repair), indent=2))
