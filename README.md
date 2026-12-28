@@ -88,3 +88,5 @@ result = evaluate(payload, reveal=False)
 [基线实验 01：方法、结果、复现与限制](experiments/README.md)
 
 [补测搜索优化与复现](experiments/pruning.md) · 运行 python -m experiments.pruning 对比穷举与优化结果。
+
+[成绩题留出实验与方向补测](experiments/holdout.md) · python -m experiments.holdout
