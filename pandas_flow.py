@@ -71,7 +71,7 @@ def infer(node, env):
     raise KeyError("operation")
 
 
-def classify(statements):
+def classify(statements, states=None):
     env = {"df": "frame"}
     for i, stmt in enumerate(statements):
         last = i == len(statements) - 1
@@ -85,4 +85,6 @@ def classify(statements):
             state = env[name] = infer(stmt.value, env)
         else:
             raise KeyError("statement")
+    if states is not None:
+        states.update(env)
     return FINAL[state], state

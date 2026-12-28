@@ -4,6 +4,7 @@ import json
 import sys
 
 from pandas_flow import classify
+from pandas_evidence import evidence
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT, evaluate
 
 CHANNEL = 'df.groupby("channel")["amountFen"]'
@@ -21,13 +22,18 @@ PATTERNS = {
 
 
 def recognize(source):
+    return _recognize(source, {})
+
+
+def _recognize(source, context):
     if not isinstance(source, str) or not source.strip() or len(source) > 2048:
         return {"status": "invalid", "error": "expected 1..2048 characters"}
     try:
         statements = ast.parse(source.strip()).body
         if not 1 <= len(statements) <= 16:
             return {"status": "unsupported", "reason": "statement_count"}
-        key = classify(statements)
+        context["statements"] = statements
+        key = classify(statements, context.setdefault("states", {}))
     except KeyError:
         return {"status": "unsupported", "reason": "unknown_expression"}
     except (SyntaxError, ValueError, RecursionError, OverflowError):
@@ -36,7 +42,8 @@ def recognize(source):
 
 
 def analyze(source, data, *, reveal=False):
-    match = recognize(source)
+    context = {}
+    match = _recognize(source, context)
     if match["status"] != "recognized":
         return match
     if not isinstance(data, dict):
@@ -44,7 +51,13 @@ def analyze(source, data, *, reveal=False):
     if data.get("taskId") != match["taskId"]:
         return {"status": "unsupported", "reason": "task_mismatch"}
     payload = {**data, "candidate": match["candidate"]}
-    return {"recognition": match, "evaluation": evaluate(payload, reveal=reveal)}
+    evaluation = evaluate(payload, reveal=reveal)
+    result = {"recognition": match, "evaluation": evaluation}
+    if (reveal and evaluation["status"] in ("distinguished", "same_on_input")
+            and payload["target"] != payload["candidate"]):
+        result["evidence"] = evidence(source, context["statements"], context["states"],
+                                      payload, evaluation)
+    return result
 
 
 if __name__ == "__main__":

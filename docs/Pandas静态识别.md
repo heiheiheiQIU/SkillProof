@@ -34,3 +34,14 @@ result = numerator / denominator
 每次解析从 df 开始，按语句顺序记录统计含义。上例依次得到渠道分组、订单金额、渠道总额、渠道买家数，最后推导按买家人均。也支持先按 channel 与 buyerId 求和，再按 level="channel" 或 level=0 求均值。成绩题可先按 studentId 取最高分，再比较 60 并求均值。
 
 最多 16 条语句，所有中间变量只允许定义一次。末句为裸表达式或 result 赋值。未定义名称、重写 df、未知操作、控制流及错误分组层级均拒绝。只解释固定统计操作，不支持任意 Python 数据流。运行 python -m unittest -v test_flow 检查多行推导与 Pandas 对照。
+
+## 揭晓后的源码定位
+
+只有 analyze(..., reveal=True) 成功算出结果且候选与目标口径不同时，才在顶层附加 evidence。原 evaluate 和 HTTP v1 不变。定位依赖已确认的目标，仅标记决定统计单位的表达式，不断言它是唯一修复位置。
+
+以上例为准，把第 4 行改为 denominator = amount.count()。预期 start 为 [4,14]，end 为 [4,28]，expression 为 amount.count()。该调用按订单数计数。结合 evaluation.groups.A 可展示 22000 分、3 单、2 人，候选为 22000/3 分，目标为 11000 分。
+
+- start 和 end 为 [行,列]，行从 1 开始，列从 0 开始，左闭右开。列按 Unicode 码点计数，制表符算一个字符。Android 使用 UTF-16 索引时，先用 offsetByCodePoints 转换。坐标对应原始提交文本，修改代码后需重新分析。
+- steps 按源码顺序列出结果依赖的赋值及最终表达式，字段为 line、name、state。末句是裸表达式时 name 为空。别名保留，无关赋值不展示。
+- candidateUnit、targetUnit 和 explanation 描述计算单位。beforeDifferent 与 editDifferent 分别表示原表与本次追加后的数值差异。仅后者为真且前者为假时可称为本次新发现的反例。排名反转单独读取 evaluation.rankingReversed。两次结果均相同也可能存在口径差异。
+- 本地分析输出含源码片段，避免写入公开日志。运行 python -m unittest -v test_evidence 复核定位、别名和揭晓条件。
