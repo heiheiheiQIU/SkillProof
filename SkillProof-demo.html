@@ -21,9 +21,9 @@ numerator = amount.sum()
 denominator = <mark>amount.count()</mark>
 result = numerator / denominator</pre><details open><summary>查看判定与解释</summary>
 <table><thead><tr><th>输入</th><th>候选</th><th>目标</th></tr></thead><tbody><tr><td>原表</td><td>A 90.00 / B 95.00</td><td>A 90.00 / B 95.00</td></tr><tr><td>追加后</td><td>A 73.33 / B 95.00</td><td>A 110.00 / B 95.00</td></tr></tbody></table>
-<p>按订单数作分母，复购会增加分母。A 渠道共 220 元，3 单、2 人。按单选 B，按人选 A。</p></details><details><summary>替换第 4 行高亮表达式 · 样例复验通过</summary>
-<pre>df.groupby(&quot;channel&quot;)[&quot;buyerId&quot;].nunique()</pre>通过 5 / 5 项
-<p>original · edit · suggested · regression1 · regression2</p></details></article><article id="exams"><small>案例 02</small><h2>补考通过后，谁该计入分母？</h2>
+<p>按订单数作分母，复购会增加分母。A 渠道共 220 元，3 单、2 人。按单选 B，按人选 A。</p></details><details open><summary>决策边界 · 最小间隔 2 分</summary><p>回到原表，改由 B 渠道买家 003 复购。每行独立计算，按未舍入值排名。</p><table><thead><tr><th>复购金额</th><th>候选</th><th>目标</th></tr></thead><tbody><tr><td>79.99 元</td><td>A 领先</td><td>B 领先</td></tr><tr><td>80.00 元</td><td>并列</td><td>B 领先</td></tr><tr><td>80.01 元</td><td>B 领先</td><td>B 领先</td></tr></tbody></table></details><details><summary>替换第 4 行高亮表达式 · 样例复验通过</summary>
+<pre>df.groupby(&quot;channel&quot;)[&quot;buyerId&quot;].nunique()</pre>通过 8 / 8 项
+<p>original · edit · suggested · boundary_lower · boundary_tie · boundary_upper · regression1 · regression2</p></details></article><article id="exams"><small>案例 02</small><h2>补考通过后，谁该计入分母？</h2>
 <p>目标为曾经及格的学生占比。C 补考得到 65 分。</p><details><summary>查看原表（订单金额以分计）</summary>A / 80　B / 70　C / 40</details>
 <pre><mark>df[&quot;score&quot;].ge(60).mean()</mark></pre><details open><summary>查看判定与解释</summary>
 <table><thead><tr><th>输入</th><th>候选</th><th>目标</th></tr></thead><tbody><tr><td>原表</td><td>2/3</td><td>2/3</td></tr><tr><td>追加后</td><td>3/4</td><td>1/1</td></tr></tbody></table>

@@ -50,6 +50,23 @@ def panel(index, name, source, data, result):
         if "lastAttempt" in result["audit"]["remaining"]:
             note += "只看末次成绩也能通过此例。回到原表，单独给 A 追加 0 分即可补测。"
         scope = f"替换第 {evidence['start'][0]} 行高亮表达式"
+    boundary = ""
+    edge = result.get("decisionBoundary", {})
+    if edge.get("status") == "found":
+        names = {"A_above_B": "A 领先", "B_above_A": "B 领先", "tie": "并列"}
+        _, channel, buyer, _ = edge["lower"]["row"]
+        lines = []
+        for side in ("lower", "tie", "upper"):
+            point = edge[side]
+            if point:
+                x = point["row"][-1]
+                v = point["outcome"]
+                lines.append(f"<tr><td>{x/100:.2f} 元</td><td>{names[v['candidateRank']]}</td>"
+                             f"<td>{names[v['targetRank']]}</td></tr>")
+        boundary = (f"<details open><summary>决策边界 · 最小间隔 {edge['gapFen']} 分</summary>"
+                    f"<p>回到原表，改由 {channel} 渠道买家 {escape(buyer)} 复购。每行独立计算，按未舍入值排名。</p>"
+                    "<table><thead><tr><th>复购金额</th><th>候选</th><th>目标</th></tr></thead>"
+                    f"<tbody>{''.join(lines)}</tbody></table></details>")
     body = "".join(f"<tr><td>{escape(label)}</td><td>{value(a)}</td><td>{value(b)}</td></tr>"
                    for label, a, b in rows)
     repair = result["repair"]
@@ -62,7 +79,7 @@ def panel(index, name, source, data, result):
 <p>{info}</p><details><summary>查看原表（订单金额以分计）</summary>{escape(records)}</details>
 <pre>{code}</pre><details open><summary>查看判定与解释</summary>
 <table><thead><tr><th>输入</th><th>候选</th><th>目标</th></tr></thead><tbody>{body}</tbody></table>
-<p>{note}</p></details><details><summary>{scope} · {verdict}</summary>
+<p>{note}</p></details>{boundary}<details><summary>{scope} · {verdict}</summary>
 <pre>{escape(repair["replacement"])}</pre>通过 {sum(checks.values())} / {len(checks)} 项
 <p>{escape(" · ".join(checks) or verification.get("reason", ""))}</p></details></article>"""
 

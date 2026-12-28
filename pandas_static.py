@@ -6,6 +6,8 @@ import sys
 from pandas_flow import classify
 from stat_rules import MEAN_SCORE, LAST_SCORE
 from adaptive import search
+import order_boundary
+from stat_rules import MAX_ORDER
 from pandas_evidence import evidence
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT, evaluate
 
@@ -60,6 +62,12 @@ def analyze(source, data, *, reveal=False, repair=False):
         result["evidence"] = evidence(source, context["statements"], context["states"],
                                       payload, evaluation)
         sequences = {}
+        if payload["target"] == BUYER and payload["candidate"] in (ORDER, MAX_ORDER):
+            edge = order_boundary.search(payload)
+            result["decisionBoundary"] = edge
+            for side in ("lower", "tie", "upper"):
+                if edge.get(side):
+                    sequences["boundary_" + side] = payload["before"] + [edge[side]["row"]]
         if payload["candidate"] in (MEAN_SCORE, LAST_SCORE):
             plan = search(payload["candidate"], payload["before"])
             result["adaptive"] = plan

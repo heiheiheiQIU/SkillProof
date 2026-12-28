@@ -35,8 +35,10 @@ class RepairTests(unittest.TestCase):
                     r = analyze(src, data, reveal=True, repair=True)
                     v = r["repair"]["verification"]
                     self.assertEqual(v["status"], "passed")
-                    self.assertEqual(set(v["checks"]), {"original", "edit", "suggested",
-                                                        "regression1", "regression2"})
+                    expected = {"original", "edit", "suggested", "regression1", "regression2"}
+                    if task == "SP-01":
+                        expected.update(("boundary_lower", "boundary_tie", "boundary_upper"))
+                    self.assertEqual(set(v["checks"]), expected)
 
     @unittest.skipUnless(HAS_PANDAS, "optional pandas reference")
     def test_independent_failure(self):

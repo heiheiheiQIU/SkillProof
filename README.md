@@ -106,3 +106,5 @@ result = evaluate(payload, reveal=False)
 [统计规则注册、三条演示命令与第三轮回归](docs/统计规则与第三轮回归.md) · 24 条开发样本全部识别。
 
 [自适应成绩反例与一分对照](experiments/adaptive.md) · python -m experiments.adaptive_eval
+
+[订单决策边界、最小性与对照实验](experiments/order_boundary.md) · python -m experiments.order_eval
