@@ -59,3 +59,5 @@ Python 调用 analyze(source, data, reveal=True, repair=True)。仅在存在 evi
 - unsupported_target 表示目标不是按买家人均或按学生曾通过率。manual_review 表示局部替换含注释或无法重新识别。
 - 复验器只将已验证的 AST 节点映射到预定义 Pandas 操作，不调用 eval、exec 或任意属性。每张表重新建 DataFrame，对照核心精确分数转成的数值。检查原表、用户编辑、不同于编辑的推荐行（如有）及两张固定回归表。订单覆盖跨渠道同名买家、同渠道多买家复购，考试覆盖 59 到 60 及通过后多次失败。
 - 复验独立于 replay 的目标规则切换，但共用静态语法和目标计算。仅验证有限输入的统计值，不保证原始 Python 运行环境、变量副作用、输出元数据或所有输入正确。运行 python -m unittest -v test_repair 复核。
+
+[扩展语法与约束](../experiments/code_eval_v2.md) 包括属性选列、分组键换序、布尔 sort、订单号去重、整数成绩阈值与分组 any。

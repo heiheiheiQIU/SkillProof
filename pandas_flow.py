@@ -4,6 +4,9 @@ from skillproof import ATTEMPT, BUYER, ORDER, STUDENT
 
 FINAL = {ORDER: "SP-01", BUYER: "SP-01", ATTEMPT: "SP-02", STUDENT: "SP-02"}
 COLUMNS = {
+    ("frame", "studentId"): "student_ids",
+    ("by_channel", "orderId"): "order_ids",
+    ("by_buyer_channel", "amountFen"): "reverse_orders",
     ("by_channel", "amountFen"): "orders",
     ("by_channel", "buyerId"): "buyers",
     ("by_channel_buyer", "amountFen"): "buyer_orders",
@@ -11,6 +14,9 @@ COLUMNS = {
     ("frame", "score"): "score",
 }
 AGG = {
+    ("flags_by_student", "any"): "student_flags",
+    ("order_ids", "nunique"): "order_count",
+    ("reverse_orders", "sum"): "reverse_totals",
     ("orders", "mean"): ORDER,
     ("orders", "sum"): "revenue",
     ("orders", "count"): "order_count",
@@ -30,15 +36,25 @@ def literal(node):
     raise KeyError("literal")
 
 
-def group(state, call):
-    if state == "buyer_totals" and not call.args and len(call.keywords) == 1:
+def group(state, call, env):
+    if state == "pass_flags" and len(call.args) == 1 and not call.keywords:
+        if infer(call.args[0], env) == "student_ids":
+            return "flags_by_student"
+    levels = {"buyer_totals": 0, "reverse_totals": 1}
+    if state in levels and not call.args and len(call.keywords) == 1:
         kw = call.keywords[0]
-        if kw.arg == "level" and literal(kw.value) in ("channel", 0):
+        if kw.arg == "level" and literal(kw.value) in ("channel", levels[state]):
             return "totals_by_channel"
-    if state == "frame" and len(call.args) == 1 and not call.keywords:
+    if state == "frame" and len(call.args) == 1:
+        if call.keywords:
+            kw = call.keywords[0]
+            if (len(call.keywords) != 1 or kw.arg != "sort"
+                    or not isinstance(kw.value, ast.Constant) or type(kw.value.value) is not bool):
+                raise KeyError("group options")
         arg = call.args[0]
         keys = tuple(map(literal, arg.elts)) if isinstance(arg, ast.List) else (literal(arg),)
         return {("channel",): "by_channel", ("studentId",): "by_student",
+                ("buyerId", "channel"): "by_buyer_channel",
                 ("channel", "buyerId"): "by_channel_buyer"}[keys]
     raise KeyError("group")
 
@@ -46,19 +62,22 @@ def group(state, call):
 def infer(node, env):
     if isinstance(node, ast.Name):
         return env[node.id]
+    if isinstance(node, ast.Attribute):
+        return COLUMNS[infer(node.value, env), node.attr]
     if isinstance(node, ast.Subscript):
         return COLUMNS[infer(node.value, env), literal(node.slice)]
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
         if infer(node.left, env) == "revenue":
             return {"buyer_count": BUYER, "order_count": ORDER}[infer(node.right, env)]
-    if (isinstance(node, ast.Compare) and len(node.ops) == 1
-            and isinstance(node.ops[0], ast.GtE) and literal(node.comparators[0]) == 60):
-        return FLAGS[infer(node.left, env)]
+    if isinstance(node, ast.Compare) and len(node.ops) == 1:
+        # Schema requires integral scores.
+        if (type(node.ops[0]), literal(node.comparators[0])) in ((ast.GtE, 60), (ast.Gt, 59)):
+            return FLAGS[infer(node.left, env)]
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
         state = infer(node.func.value, env)
         method = node.func.attr
         if method == "groupby":
-            return group(state, node)
+            return group(state, node, env)
         if not node.keywords:
             if not node.args:
                 return AGG[state, method]

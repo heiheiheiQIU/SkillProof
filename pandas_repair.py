@@ -22,26 +22,36 @@ def _compute(node, env):
     # Only called on trees validated by pandas_flow. No dynamic attribute lookup.
     if isinstance(node, ast.Name):
         return env[node.id]
+    if isinstance(node, ast.Attribute):
+        return _compute(node.value, env)[node.attr]
     if isinstance(node, ast.Subscript):
         return _compute(node.value, env)[node.slice.value]
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
         return _compute(node.left, env) / _compute(node.right, env)
     if isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.GtE):
         return _compute(node.left, env) >= node.comparators[0].value
+    if isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.Gt):
+        return _compute(node.left, env) > node.comparators[0].value
     if not isinstance(node, ast.Call):
         raise ValueError("unsupported operation")
     obj = _compute(node.func.value, env)
     method = node.func.attr
     if method == "groupby":
-        if node.keywords:
+        if node.keywords and node.keywords[0].arg == "level":
             return obj.groupby(level=node.keywords[0].value.value)
         arg = node.args[0]
-        return obj.groupby([v.value for v in arg.elts] if isinstance(arg, ast.List) else arg.value)
+        if isinstance(arg, ast.List):
+            keys = [v.value for v in arg.elts]
+        elif isinstance(arg, ast.Constant):
+            keys = arg.value
+        else:
+            keys = _compute(arg, env)
+        return obj.groupby(keys, sort=node.keywords[0].value.value if node.keywords else True)
     if method == "ge":
         return obj.ge(node.args[0].value)
     if method == "agg":
         method = node.args[0].value
-    return {"sum": lambda: obj.sum(), "mean": lambda: obj.mean(),
+    return {"any": lambda: obj.any(), "sum": lambda: obj.sum(), "mean": lambda: obj.mean(),
             "count": lambda: obj.count(), "nunique": lambda: obj.nunique(),
             "max": lambda: obj.max()}[method]()
 
