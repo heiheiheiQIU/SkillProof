@@ -93,7 +93,7 @@ def render():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    path = ROOT/"code_results_v2.csv"
+    path = ROOT/"code_results_v3.csv"
     text = render()
     if parser.parse_args().check:
         if text != path.read_text("utf-8"):

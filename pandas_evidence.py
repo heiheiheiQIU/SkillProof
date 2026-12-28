@@ -1,5 +1,6 @@
 """Source evidence for already validated straight-line programs."""
 import ast
+from stat_rules import RULES
 
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT
 
@@ -10,6 +11,11 @@ WHY = {
     ATTEMPT: "每次考试都参与平均，同一人可被计入多次。",
     STUDENT: "每人只看最高分，曾经及格就算通过。",
 }
+
+
+for key, rule in RULES.items():
+    UNITS[key] = rule.unit
+    WHY[key] = rule.explanation
 
 
 def evidence(source, statements, states, data, evaluation):
@@ -35,10 +41,10 @@ def evidence(source, statements, states, data, evaluation):
     node = resolve(statements[-1].value)
     if isinstance(node, ast.BinOp):
         node = resolve(node.right)
-    elif candidate == STUDENT:
+    elif candidate == STUDENT or (candidate in RULES and RULES[candidate].task == "SP-02"):
         flags = resolve(node.func.value)
         node = resolve(flags.left if isinstance(flags, ast.Compare) else flags.func.value)
-    elif candidate == BUYER:
+    elif candidate == BUYER or candidate in RULES:
         grouped = resolve(node.func.value)
         node = resolve(grouped.func.value)
 

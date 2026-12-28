@@ -102,3 +102,5 @@ result = evaluate(payload, reveal=False)
 [代码适用性评测 01](experiments/code_eval.md) · 24 条手工样本，含拒绝识别、反例检出与额外修复复验。
 
 [等价语法扩展与第二轮回归](experiments/code_eval_v2.md) · 原 24 条开发样本识别 21 条。
+
+[统计规则注册、三条演示命令与第三轮回归](docs/统计规则与第三轮回归.md) · 24 条开发样本全部识别。

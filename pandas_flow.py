@@ -1,5 +1,6 @@
 """Abstract interpretation for the two fixed SkillProof schemas."""
 import ast
+from stat_rules import RULES, MEAN_SCORE
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT
 
 FINAL = {ORDER: "SP-01", BUYER: "SP-01", ATTEMPT: "SP-02", STUDENT: "SP-02"}
@@ -30,6 +31,24 @@ AGG = {
 FLAGS = {"score": "pass_flags", "best_score": "student_flags"}
 
 
+LEVELS = {"buyer_totals": (0, "totals_by_channel"), "reverse_totals": (1, "totals_by_channel")}
+for key, rule in RULES.items():
+    source = "buyer_orders" if rule.task == "SP-01" else "attempts"
+    if key in FINAL or (source, rule.aggregation) in AGG:
+        raise ValueError(f"conflicting statistical rule: {key}")
+    FINAL[key] = rule.task
+    if rule.task == "SP-01":
+        for level, state in enumerate(("buyer_orders", "reverse_orders")):
+            intermediate = f"{key}_{level}"
+            AGG[state, rule.aggregation] = intermediate
+            LEVELS[intermediate] = (level, key + "_channel")
+        AGG[key + "_channel", "mean"] = key
+    else:
+        AGG["attempts", rule.aggregation] = key + "_score"
+        FLAGS[key + "_score"] = key + "_flags"
+        AGG[key + "_flags", "mean"] = key
+
+
 def literal(node):
     if isinstance(node, ast.Constant) and type(node.value) in (str, int):
         return node.value
@@ -40,11 +59,10 @@ def group(state, call, env):
     if state == "pass_flags" and len(call.args) == 1 and not call.keywords:
         if infer(call.args[0], env) == "student_ids":
             return "flags_by_student"
-    levels = {"buyer_totals": 0, "reverse_totals": 1}
-    if state in levels and not call.args and len(call.keywords) == 1:
+    if state in LEVELS and not call.args and len(call.keywords) == 1:
         kw = call.keywords[0]
-        if kw.arg == "level" and literal(kw.value) in ("channel", levels[state]):
-            return "totals_by_channel"
+        if kw.arg == "level" and literal(kw.value) in ("channel", LEVELS[state][0]):
+            return LEVELS[state][1]
     if state == "frame" and len(call.args) == 1:
         if call.keywords:
             kw = call.keywords[0]
@@ -72,7 +90,10 @@ def infer(node, env):
     if isinstance(node, ast.Compare) and len(node.ops) == 1:
         # Schema requires integral scores.
         if (type(node.ops[0]), literal(node.comparators[0])) in ((ast.GtE, 60), (ast.Gt, 59)):
-            return FLAGS[infer(node.left, env)]
+            state = infer(node.left, env)
+            if state == MEAN_SCORE + "_score" and isinstance(node.ops[0], ast.Gt):
+                raise KeyError("fractional mean")
+            return FLAGS[state]
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
         state = infer(node.func.value, env)
         method = node.func.attr

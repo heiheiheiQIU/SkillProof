@@ -1,5 +1,6 @@
 """Opt-in source suggestions for the two standard learning goals."""
 import ast
+from stat_rules import RULES
 import math
 
 from pandas_static import _recognize
@@ -51,7 +52,7 @@ def _compute(node, env):
         return obj.ge(node.args[0].value)
     if method == "agg":
         method = node.args[0].value
-    return {"any": lambda: obj.any(), "sum": lambda: obj.sum(), "mean": lambda: obj.mean(),
+    return {"last": lambda: obj.last(), "any": lambda: obj.any(), "sum": lambda: obj.sum(), "mean": lambda: obj.mean(),
             "count": lambda: obj.count(), "nunique": lambda: obj.nunique(),
             "max": lambda: obj.max()}[method]()
 
@@ -107,7 +108,11 @@ def propose(source, data, evidence, suggested):
     normalized = "\n".join(lines)
     if "#" in normalized[start:end]:
         return {"status": "manual_review"}
-    if target == BUYER:
+    rule = RULES.get(data["candidate"])
+    if rule:
+        original = ast.parse("(" + normalized[start:end] + ")", mode="eval").body
+        options = [ast.unparse(original.func.value) + "." + rule.correction + "()"]
+    elif target == BUYER:
         denominator = 'df.groupby("channel")["buyerId"].nunique()'
         options = [denominator, 'df.groupby("channel")["amountFen"].sum() / ' + denominator]
     else:

@@ -57,6 +57,9 @@ def analyze(source, data, *, reveal=False, repair=False):
             and payload["target"] != payload["candidate"]):
         result["evidence"] = evidence(source, context["statements"], context["states"],
                                       payload, evaluation)
+        if evaluation["suggestedRow"] is not None:
+            probe = {"op": "append", "row": evaluation["suggestedRow"]}
+            result["counterexample"] = evaluate({**payload, "edit": probe})
         if repair:
             from pandas_repair import propose
             result["repair"] = propose(source, payload, result["evidence"], evaluation["suggestedRow"])

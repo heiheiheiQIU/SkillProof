@@ -1,5 +1,6 @@
 """SkillProof v1: deterministic evaluation over two confirmed task schemas."""
 from fractions import Fraction
+from stat_rules import RULES, compute
 
 BUYER, ORDER = "mean_per_buyer", "mean_per_order"
 STUDENT, ATTEMPT = "pass_per_student", "pass_per_attempt"
@@ -24,7 +25,11 @@ def validate(data):
     require(data.get("columns") == columns, "columns")
     if data.get("target") is None:
         return "ambiguous"
-    if data["target"] not in (first, second) or data.get("candidate") not in (first, second):
+    candidate = data.get("candidate")
+    if isinstance(candidate, str) and candidate in RULES:
+        if data["target"] != first or RULES[candidate].task != task:
+            return "unsupported"
+    elif data["target"] not in (first, second) or candidate not in (first, second):
         return "unsupported"
     edit = data.get("edit")
     require(isinstance(edit, dict) and edit.get("op") == "append", "edit.op")
@@ -99,15 +104,25 @@ def relation(data, row, old, new):
     return None
 
 
+def candidate_metrics(data, rows):
+    values, groups = metrics(rows, data["taskId"])
+    key = data["candidate"]
+    if key in RULES:
+        values[key] = compute(RULES[key], rows)
+    return values, groups
+
+
 def compare(data, row, old):
     task, target, candidate = data["taskId"], data["target"], data["candidate"]
-    values, groups = metrics(data["before"] + [row], task)
+    values, groups = candidate_metrics(data, data["before"] + [row])
     expected, actual = values[target], values[candidate]
     tr, cr = rank(expected), rank(actual)
     different = expected != actual
     reason = None
     if different:
         reason = "different_denominator" if task == "SP-01" else "different_counting_unit"
+        if candidate in RULES:
+            reason = candidate
     return dict(status="distinguished" if different else "same_on_input",
                 groups=groups, targetValue=serialize(expected), candidateValue=serialize(actual),
                 targetRank=tr, candidateRank=cr, rankingReversed={tr, cr} == {"A_above_B", "B_above_A"},
@@ -123,6 +138,9 @@ def suggest(data, old):
     else:
         used = {r[0] for r in rows}
         oid = next(f"new{i}" for i in range(len(rows)+1) if f"new{i}" not in used)
+        if data["candidate"] in RULES:
+            # Positive repeat orders always distinguish max from sum.
+            return [oid, *rows[0][1:3], 1]
         options = []
         for c, other in (("A", "B"), ("B", "A")):
             subset = [r for r in rows if r[1] == c]
@@ -154,7 +172,7 @@ def evaluate(data, *, reveal=False):
         return {"status": "invalid", "error": str(error)}
     if status:
         return {"status": status}
-    old, groups = metrics(data["before"], data["taskId"])
+    old, groups = candidate_metrics(data, data["before"])
     target, candidate = data["target"], data["candidate"]
     row = data["edit"]["row"]
     result = compare(data, row, old)
