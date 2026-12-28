@@ -94,7 +94,7 @@ def _verify(context, data, suggested, *, sequences=None):
     return {"status": "passed" if all(checks.values()) else "failed", "checks": checks}
 
 
-def propose(source, data, evidence, suggested):
+def propose(source, data, evidence, suggested, *, sequences=None):
     target = data["target"]
     if target not in REGRESSION:
         return {"status": "unsupported_target"}
@@ -123,5 +123,5 @@ def propose(source, data, evidence, suggested):
         if _recognize(patched, context).get("candidate") != target:
             continue
         return {"status": "proposed", "replacement": replacement,
-                "verification": _verify(context, data, suggested)}
+                "verification": _verify(context, data, suggested, sequences=sequences)}
     return {"status": "manual_review"}

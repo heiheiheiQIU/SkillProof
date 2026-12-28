@@ -104,3 +104,5 @@ result = evaluate(payload, reveal=False)
 [等价语法扩展与第二轮回归](experiments/code_eval_v2.md) · 原 24 条开发样本识别 21 条。
 
 [统计规则注册、三条演示命令与第三轮回归](docs/统计规则与第三轮回归.md) · 24 条开发样本全部识别。
+
+[自适应成绩反例与一分对照](experiments/adaptive.md) · python -m experiments.adaptive_eval

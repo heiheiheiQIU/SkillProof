@@ -4,6 +4,8 @@ import json
 import sys
 
 from pandas_flow import classify
+from stat_rules import MEAN_SCORE, LAST_SCORE
+from adaptive import search
 from pandas_evidence import evidence
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT, evaluate
 
@@ -57,12 +59,21 @@ def analyze(source, data, *, reveal=False, repair=False):
             and payload["target"] != payload["candidate"]):
         result["evidence"] = evidence(source, context["statements"], context["states"],
                                       payload, evaluation)
+        sequences = {}
+        if payload["candidate"] in (MEAN_SCORE, LAST_SCORE):
+            plan = search(payload["candidate"], payload["before"])
+            result["adaptive"] = plan
+            if plan["minimumRows"]:
+                sequences["adaptive"] = payload["before"] + plan["edits"]
+            if plan["control"]:
+                sequences["control"] = payload["before"] + plan["control"]["edits"]
         if evaluation["suggestedRow"] is not None:
             probe = {"op": "append", "row": evaluation["suggestedRow"]}
             result["counterexample"] = evaluate({**payload, "edit": probe})
         if repair:
             from pandas_repair import propose
-            result["repair"] = propose(source, payload, result["evidence"], evaluation["suggestedRow"])
+            result["repair"] = propose(source, payload, result["evidence"],
+                                       evaluation["suggestedRow"], sequences=sequences)
     return result
 
 
