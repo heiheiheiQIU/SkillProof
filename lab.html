@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>知证 · 反例实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f1;color:#173536;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 4%}header,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}h1{font-size:26px;margin:6px 0}small{letter-spacing:2px;color:#116959}
+button,select,input{font:inherit;border:1px solid #cddad8;padding:7px;border-radius:7px;background:white;color:inherit}
+button,select{cursor:pointer}button:hover{border-color:#00776a}button:disabled{opacity:.55}
+.primary{background:#006e60;color:white;padding:9px 24px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+article{min-width:0;background:white;border:1px solid #dce5e3;border-radius:15px;padding:20px}
+textarea,pre{display:block;width:100%;font:14px/1.7 Consolas,monospace;border:0;border-radius:9px;background:#102e30;color:#d7f7ed;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{resize:vertical;min-height:158px}h3{font-size:16px;margin:20px 0 8px}h3:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:5px 2px;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #e6eceb}
+input{width:100%;min-width:0}th{font-size:13px;color:#496361}aside{background:#e0f5ec;padding:12px;border-radius:9px;margin:10px 0}
+p{overflow-wrap:anywhere}summary{cursor:pointer;margin-top:18px}#base{max-height:310px;overflow:auto}
+@media(max-width:850px){section{grid-template-columns:1fr}article{padding:14px}main{padding:14px}th{font-size:11px}}
+</style>
+<main><header><div><small>知证 / SKILLPROOF</small><h1>反例实验室</h1></div>
+<nav><select id="scene" aria-label="案例"><option value="orders">订单 · 按单均值</option><option value="max">订单 · 最大消费</option><option value="exams">考试 · 按次统计</option><option value="mean">考试 · 平均分</option><option value="last">考试 · 末次成绩</option><option value="window">考试 · 时间窗口</option></select>
+<button id="reset">还原案例</button></nav></header>
+<section><article id="editor"><h3 id="goal"></h3>
+<textarea id="code" aria-label="Pandas 代码" spellcheck="false"></textarea>
+<h3>原始数据</h3><div id="base"></div><button id="add">＋ 新增记录</button>
+<h3>独立追加一条记录</h3><div id="edit"></div>
+<p>金额以分计，成绩为 0–100 的整数。按输入顺序统计。</p>
+<nav><button class="primary" id="go">分析并搜索反例</button><button id="undo" hidden>撤销修复</button></nav></article>
+<article id="output" aria-live="polite">正在载入本地案例…</article></section>
+<p>仅解析受支持的 Pandas 表达式。数据在本机处理，刷新后恢复示例。</p></main><script src="/lab.js"></script></html>
