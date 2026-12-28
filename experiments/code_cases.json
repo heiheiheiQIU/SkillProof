@@ -1,0 +1,122 @@
+[
+  [
+    "O01",
+    "buyer",
+    "df.groupby([\"channel\",\"buyerId\"])[\"amountFen\"].sum().groupby(level=0).mean()"
+  ],
+  [
+    "O02",
+    "buyer",
+    "c = df.groupby(\"channel\")\nresult = c[\"amountFen\"].sum()/c[\"buyerId\"].nunique()"
+  ],
+  [
+    "O03",
+    "buyer",
+    "df.groupby([\"buyerId\",\"channel\"])[\"amountFen\"].sum().groupby(level=1).mean()"
+  ],
+  [
+    "O04",
+    "buyer",
+    "df.groupby(\"channel\").amountFen.sum()/df.groupby(\"channel\").buyerId.nunique()"
+  ],
+  [
+    "O05",
+    "buyer",
+    "t = df.groupby([\"channel\",\"buyerId\"])[\"amountFen\"].sum()\nresult = t.groupby(level=\"channel\").agg(\"mean\")"
+  ],
+  [
+    "O06",
+    "buyer",
+    "df.groupby(\"channel\",sort=False)[\"amountFen\"].sum()/df.groupby(\"channel\",sort=False)[\"buyerId\"].nunique()"
+  ],
+  [
+    "O07",
+    "order",
+    "df.groupby(\"channel\")[\"amountFen\"].agg(\"mean\")"
+  ],
+  [
+    "O08",
+    "order",
+    "d = df.groupby(\"channel\")[\"amountFen\"]\nresult = d.sum()/d.count()"
+  ],
+  [
+    "O09",
+    "order",
+    "df.groupby(\"channel\").amountFen.mean()"
+  ],
+  [
+    "O10",
+    "order",
+    "df.groupby(\"channel\")[\"amountFen\"].sum()/df.groupby(\"channel\")[\"orderId\"].nunique()"
+  ],
+  [
+    "O11",
+    "order",
+    "part = df.groupby([\"channel\"])\nresult = part[\"amountFen\"].mean()"
+  ],
+  [
+    "O12",
+    "max",
+    "df.groupby([\"channel\",\"buyerId\"])[\"amountFen\"].max().groupby(level=0).mean()"
+  ],
+  [
+    "E01",
+    "student",
+    "df.groupby(\"studentId\")[\"score\"].max().ge(60).mean()"
+  ],
+  [
+    "E02",
+    "student",
+    "best = df.groupby([\"studentId\"])[\"score\"].agg(\"max\")\nresult = (best >= 60).mean()"
+  ],
+  [
+    "E03",
+    "student",
+    "df.groupby(\"studentId\").score.max().ge(60).mean()"
+  ],
+  [
+    "E04",
+    "student",
+    "df[\"score\"].ge(60).groupby(df[\"studentId\"]).any().mean()"
+  ],
+  [
+    "E05",
+    "student",
+    "x = df.groupby(\"studentId\")[\"score\"]\ny = x.max()\nresult = y.ge(60).agg(\"mean\")"
+  ],
+  [
+    "E06",
+    "student",
+    "(df.groupby(\"studentId\")[\"score\"].max() > 59).mean()"
+  ],
+  [
+    "E07",
+    "attempt",
+    "(df[\"score\"] >= 60).mean()"
+  ],
+  [
+    "E08",
+    "attempt",
+    "s = df[\"score\"]\nresult = s.ge(60).agg(\"mean\")"
+  ],
+  [
+    "E09",
+    "tail2",
+    "df.groupby(\"studentId\").tail(2).groupby(\"studentId\")[\"score\"].max().ge(60).mean()"
+  ],
+  [
+    "E10",
+    "tail3",
+    "df.groupby(\"studentId\").tail(3).groupby(\"studentId\")[\"score\"].max().ge(60).mean()"
+  ],
+  [
+    "E11",
+    "mean",
+    "df.groupby(\"studentId\")[\"score\"].mean().ge(60).mean()"
+  ],
+  [
+    "E12",
+    "last",
+    "df.groupby(\"studentId\")[\"score\"].last().ge(60).mean()"
+  ]
+]
