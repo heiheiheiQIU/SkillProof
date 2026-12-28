@@ -96,3 +96,5 @@ result = evaluate(payload, reveal=False)
 [局部修复与 Pandas 复验](docs/Pandas静态识别.md#局部修复与独立复验) · 命令行增加 --repair，默认关闭。
 
 [组合反例与最短性证明](docs/组合反例.md) · python -m window_search --window 2
+
+[直接下载离线演示](SkillProof-demo.html) · [复现命令、讲解顺序和统一入口](docs/离线演示.md)

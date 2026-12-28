@@ -58,7 +58,7 @@ def _check(statements, df, expected):
     return math.isclose(value, float(expected), abs_tol=1e-15, rel_tol=0)
 
 
-def _verify(context, data, suggested):
+def _verify(context, data, suggested, *, sequences=None):
     try:
         import pandas as pd
     except ImportError:
@@ -68,6 +68,8 @@ def _verify(context, data, suggested):
     cases = {"original": rows, "edit": rows + [data["edit"]["row"]]}
     if suggested is not None and suggested != data["edit"]["row"]:
         cases["suggested"] = rows + [suggested]
+    if sequences:
+        cases.update(sequences)
     for i, table in enumerate(REGRESSION[target], 1):
         cases[f"regression{i}"] = table
     checks = {}
