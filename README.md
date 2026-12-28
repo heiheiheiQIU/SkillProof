@@ -98,3 +98,5 @@ result = evaluate(payload, reveal=False)
 [组合反例与最短性证明](docs/组合反例.md) · python -m window_search --window 2
 
 [直接下载离线演示](SkillProof-demo.html) · [复现命令、讲解顺序和统一入口](docs/离线演示.md)
+
+[代码适用性评测 01](experiments/code_eval.md) · 24 条手工样本，含拒绝识别、反例检出与额外修复复验。
