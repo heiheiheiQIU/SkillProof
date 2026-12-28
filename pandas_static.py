@@ -3,6 +3,7 @@ import ast
 import json
 import sys
 
+from pandas_flow import classify
 from skillproof import ATTEMPT, BUYER, ORDER, STUDENT, evaluate
 
 CHANNEL = 'df.groupby("channel")["amountFen"]'
@@ -17,8 +18,6 @@ PATTERNS = {
     ("SP-02", ATTEMPT): ['(df["score"] >= 60).mean()', 'df["score"].ge(60).mean()'],
     ("SP-02", STUDENT): [f"({BEST} >= 60).mean()", BEST + ".ge(60).mean()"],
 }
-INDEX = {ast.dump(ast.parse(expr, mode="eval").body): key
-         for key, expressions in PATTERNS.items() for expr in expressions}
 
 
 def recognize(source):
@@ -26,21 +25,13 @@ def recognize(source):
         return {"status": "invalid", "error": "expected 1..2048 characters"}
     try:
         statements = ast.parse(source.strip()).body
-        if len(statements) != 1:
-            return {"status": "unsupported", "reason": "single_expression_required"}
-        stmt = statements[0]
-        if isinstance(stmt, ast.Expr):
-            expr = stmt.value
-        elif (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
-              and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id == "result"):
-            expr = stmt.value
-        else:
-            return {"status": "unsupported", "reason": "statement"}
-        key = INDEX.get(ast.dump(expr))
+        if not 1 <= len(statements) <= 16:
+            return {"status": "unsupported", "reason": "statement_count"}
+        key = classify(statements)
+    except KeyError:
+        return {"status": "unsupported", "reason": "unknown_expression"}
     except (SyntaxError, ValueError, RecursionError, OverflowError):
         return {"status": "invalid", "error": "syntax or nesting"}
-    if key is None:
-        return {"status": "unsupported", "reason": "unknown_expression"}
     return {"status": "recognized", "taskId": key[0], "candidate": key[1]}
 
 

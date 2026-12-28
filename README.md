@@ -91,4 +91,4 @@ result = evaluate(payload, reveal=False)
 
 [成绩题留出实验与方向补测](experiments/holdout.md) · python -m experiments.holdout
 
-[Pandas 静态识别与命令行演示](docs/Pandas静态识别.md) · 从单表达式识别候选口径并调用反例引擎。
+[Pandas 静态识别与命令行演示](docs/Pandas静态识别.md) · 从单表达式或多行赋值识别候选口径并调用反例引擎。
