@@ -62,6 +62,10 @@ if __name__ == "__main__":
     parser.add_argument("source")
     parser.add_argument("observed", type=Fraction)
     parser.add_argument("answers", nargs="*", type=Fraction)
+    parser.add_argument("--budget", type=int)
     args = parser.parse_args()
     plan = build(args.source, example("exams")["before"])
+    if args.budget is not None:
+        from budget import Budget
+        plan = Budget(plan, args.budget)
     print(json.dumps(plan.next_test(args.observed, args.answers), indent=2))

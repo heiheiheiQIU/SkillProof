@@ -114,3 +114,5 @@ result = evaluate(payload, reveal=False)
 [主动诊断测试选择与固定顺序对照](experiments/diagnosis.md) · python -m diagnosis
 
 [邻近假设生成与三组对照](experiments/neighbors.md)
+
+[三行预算主动诊断与跨表对照](experiments/budget.md) · python -m experiments.budget_eval
