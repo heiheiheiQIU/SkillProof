@@ -122,3 +122,5 @@ result = evaluate(payload, reveal=False)
 [语义可辨识性、预算曲线与新增学生对照](experiments/limits.md) · python -m experiments.limits
 
 [结构化探测、四行消融与诊断盲点](experiments/structural.md) · python -m experiments.structural_eval
+
+[跨分布留出评测 01 与集外误归因风险](experiments/generalization_01.md) · python -m experiments.generalization --check
