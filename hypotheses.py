@@ -30,7 +30,7 @@ def generate(source):
         (op, threshold-1), (op, threshold+1)]
 
 
-def build(source, rows, strategy="expanded"):
+def build(source, rows, strategy="expanded", *, allow_new=False):
     specs = generate(source)
     def predict(table):
         groups = defaultdict(list)
@@ -53,6 +53,7 @@ def build(source, rows, strategy="expanded"):
             pool.add(max(range(101), key=lambda x: min(abs(x-y) for y in pool)))
     return Planner(rows, depth=2, labels=[f"{op}>={t}" for op, t in specs],
                    predict=predict, pool=sorted(pool),
+                   new_scores=sorted({0, *(t for _, t in specs)}) if allow_new else (),
                    generate_scores=generator(rows, specs) if strategy == "inverse" else None)
 
 
@@ -66,10 +67,14 @@ if __name__ == "__main__":
     parser.add_argument("answers", nargs="*", type=Fraction)
     parser.add_argument("--budget", type=int)
     parser.add_argument("--inverse", action="store_true")
+    parser.add_argument("--allow-new", action="store_true")
+    parser.add_argument("--unique-first", action="store_true")
     args = parser.parse_args()
+    if args.unique_first and args.budget is None:
+        parser.error("--unique-first requires --budget")
     plan = build(args.source, example("exams")["before"],
-                 "inverse" if args.inverse else "expanded")
+                 "inverse" if args.inverse else "expanded", allow_new=args.allow_new)
     if args.budget is not None:
         from budget import Budget
-        plan = Budget(plan, args.budget)
+        plan = Budget(plan, args.budget, unique_first=args.unique_first)
     print(json.dumps(plan.next_test(args.observed, args.answers), indent=2))

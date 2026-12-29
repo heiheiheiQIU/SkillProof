@@ -5,7 +5,7 @@ from diagnosis import split
 
 
 class Budget:
-    def __init__(self, planner, rows=3, *, greedy=False):
+    def __init__(self, planner, rows=3, *, greedy=False, unique_first=False):
         if type(rows) is not int or rows < 0:
             raise ValueError("nonnegative integer row budget required")
         self.rows = rows
@@ -33,7 +33,10 @@ class Budget:
                 children = [solve(p, left-cost) for p in parts]
                 value = (sum(c[0] for c in children), sum(c[1] for c in children),
                          n*cost + sum(c[2] for c in children), j)
-                best = min(best, value)
+                if unique_first:
+                    best = min(best, value, key=lambda v: (v[1], v[0], v[2], v[3]))
+                else:
+                    best = min(best, value)
             return best
         self.solve = solve
 

@@ -40,10 +40,14 @@ def replay(policy, rows, specs):
     return totals
 
 
-def run():
+def sample_tables():
     rng = Random(20270120)
-    tables = [[[str(i), rng.randrange(101)] for i in range(n) for _ in range(m)]
+    return [[[str(i), rng.randrange(101)] for i in range(n) for _ in range(m)]
               for n in (2, 4, 6) for m in (1, 2) for _ in range(2)]
+
+
+def run():
+    tables = sample_tables()
     for threshold in (60, 70, 90):
         stats = defaultdict(lambda: [0, 0, 0])
         for rows in tables:

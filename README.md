@@ -118,3 +118,5 @@ result = evaluate(payload, reveal=False)
 [三行预算主动诊断与跨表对照](experiments/budget.md) · python -m experiments.budget_eval
 
 [统计约束反向求解与全分数对照](experiments/inverse.md) · python -m experiments.inverse_eval
+
+[语义可辨识性、预算曲线与新增学生对照](experiments/limits.md) · python -m experiments.limits
