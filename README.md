@@ -124,3 +124,5 @@ result = evaluate(payload, reveal=False)
 [结构化探测、四行消融与诊断盲点](experiments/structural.md) · python -m experiments.structural_eval
 
 [跨分布留出评测 01 与集外误归因风险](experiments/generalization_01.md) · python -m experiments.generalization --check
+
+[主动反证与模型外测试 02](experiments/challenge_02.md) · python -m challenge 1/3 0
