@@ -42,6 +42,7 @@ class Planner:
         if status:
             raise ValueError(status)
         self.labels = tuple(labels)
+        self.predict = predict
         self.base = predict(rows)
         self.all = tuple(range(len(self.labels)))
         self.tests = {}

@@ -120,3 +120,5 @@ result = evaluate(payload, reveal=False)
 [统计约束反向求解与全分数对照](experiments/inverse.md) · python -m experiments.inverse_eval
 
 [语义可辨识性、预算曲线与新增学生对照](experiments/limits.md) · python -m experiments.limits
+
+[结构化探测、四行消融与诊断盲点](experiments/structural.md) · python -m experiments.structural_eval
