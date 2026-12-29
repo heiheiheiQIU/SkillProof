@@ -33,7 +33,7 @@ def split(group, signature):
 
 class Planner:
     """One original table. Each query starts afresh, never accumulates prior edits."""
-    def __init__(self, rows, depth=3, *, labels=LABELS, predict=rates, pool=(0, 59, 60, 100)):
+    def __init__(self, rows, depth=3, *, labels=LABELS, predict=rates, pool=(0, 59, 60, 100), generate_scores=None):
         if type(depth) is not int or not 1 <= depth <= 3:
             raise ValueError("depth must be 1..3")
         status = validate(dict(taskId="SP-02", schemaVersion=1, columns=TASKS["SP-02"][0],
@@ -47,7 +47,8 @@ class Planner:
         self.tests = {}
         for size in range(1, depth+1):
             for student in sorted({r[0] for r in rows}):
-                for scores in product(pool, repeat=size):
+                candidates = generate_scores(student, size) if generate_scores else product(pool, repeat=size)
+                for scores in candidates:
                     edits = [[student, v] for v in scores]
                     sig = predict(rows + edits)
                     partition = split(self.all, sig)

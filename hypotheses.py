@@ -5,6 +5,7 @@ from fractions import Fraction
 from statistics import median
 
 from diagnosis import Planner
+from inverse import generator
 
 OPS = {"max": max, "min": min, "mean": lambda v: Fraction(sum(v), len(v)),
        "median": median, "last": lambda v: v[-1], "first": lambda v: v[0]}
@@ -39,9 +40,9 @@ def build(source, rows, strategy="expanded"):
                      for op, t in specs)
 
     pool = {0, 59, 60, 100}
-    if strategy not in ("fixed", "expanded", "uniform"):
+    if strategy not in ("fixed", "expanded", "uniform", "inverse"):
         raise ValueError("unknown pool")
-    if strategy != "fixed":
+    if strategy in ("expanded", "uniform"):
         for _, threshold in specs:
             pool.update((max(0, threshold-1), threshold))
     if strategy == "uniform":
@@ -51,7 +52,8 @@ def build(source, rows, strategy="expanded"):
         while len(pool) < count:
             pool.add(max(range(101), key=lambda x: min(abs(x-y) for y in pool)))
     return Planner(rows, depth=2, labels=[f"{op}>={t}" for op, t in specs],
-                   predict=predict, pool=sorted(pool))
+                   predict=predict, pool=sorted(pool),
+                   generate_scores=generator(rows, specs) if strategy == "inverse" else None)
 
 
 if __name__ == "__main__":
@@ -63,8 +65,10 @@ if __name__ == "__main__":
     parser.add_argument("observed", type=Fraction)
     parser.add_argument("answers", nargs="*", type=Fraction)
     parser.add_argument("--budget", type=int)
+    parser.add_argument("--inverse", action="store_true")
     args = parser.parse_args()
-    plan = build(args.source, example("exams")["before"])
+    plan = build(args.source, example("exams")["before"],
+                 "inverse" if args.inverse else "expanded")
     if args.budget is not None:
         from budget import Budget
         plan = Budget(plan, args.budget)

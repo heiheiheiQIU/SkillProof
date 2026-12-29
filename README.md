@@ -116,3 +116,5 @@ result = evaluate(payload, reveal=False)
 [邻近假设生成与三组对照](experiments/neighbors.md)
 
 [三行预算主动诊断与跨表对照](experiments/budget.md) · python -m experiments.budget_eval
+
+[统计约束反向求解与全分数对照](experiments/inverse.md) · python -m experiments.inverse_eval

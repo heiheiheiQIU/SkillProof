@@ -50,11 +50,15 @@ def run():
             for seed in OPS:
                 source = f'df.groupby("studentId")["score"].{seed}().ge({threshold}).mean()'
                 specs = generate(source)
-                for pool in ("fixed", "uniform", "expanded"):
+                for pool in ("fixed", "uniform", "expanded", "inverse"):
                     p = build(source, rows, pool)
                     for greedy in ([False, True] if pool == "expanded" else [False]):
                         name = "greedy" if greedy else pool
                         scores = replay(Budget(p, greedy=greedy), rows, specs)
+                        if pool == "inverse":
+                            assert (scores[0], -scores[1], scores[2]) <= previous
+                        if pool == "expanded" and not greedy:
+                            previous = (scores[0], -scores[1], scores[2])
                         if not greedy:
                             optimum = scores[0]
                         else:
