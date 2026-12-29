@@ -126,3 +126,5 @@ result = evaluate(payload, reveal=False)
 [跨分布留出评测 01 与集外误归因风险](experiments/generalization_01.md) · python -m experiments.generalization --check
 
 [主动反证与模型外测试 02](experiments/challenge_02.md) · python -m challenge 1/3 0
+
+[极值不变的窗口反证与消融实验](experiments/mr_03.md) · python -m experiments.mr_eval

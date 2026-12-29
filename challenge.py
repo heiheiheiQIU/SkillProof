@@ -70,7 +70,7 @@ def probe(rows, label, history, left, active=True):
             return dict(item, method="fixed")
 
 
-def diagnose(policy, rows, observed, answers=(), *, active=True):
+def diagnose(policy, rows, observed, answers=(), *, active=True, relation=None):
     """Replay exactly the queries so far. Returns at most one next test."""
     history = [(rows, observed)]
     for i in range(len(answers)+1):
@@ -86,7 +86,14 @@ def diagnose(policy, rows, observed, answers=(), *, active=True):
     left = step["rowsLeft"]
     start = i
     while True:
-        item = probe(rows, label, history, left, active)
+        item = None
+        if relation is not None:
+            from metamorphic import probe as invariant
+            if relation not in ("append", "replace"):
+                raise ValueError("unknown relation")
+            item = invariant(rows, label, history, left, relation == "replace")
+        if item is None:
+            item = probe(rows, label, history, left, active)
         if not item:
             if i < len(answers):
                 raise ValueError("answer after final probe")

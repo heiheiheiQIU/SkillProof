@@ -17,6 +17,16 @@ def apply(rows, edits):
         table = list(rows)
         table[i], table[j] = table[j], table[i]
         return table
+    if kind == "replace":
+        table = list(rows)
+        for e in edits:
+            if e["op"] == "replace":
+                table[e["index"]] = e["row"]
+            elif e["op"] == "append":
+                table.append(e["row"])
+            else:
+                raise ValueError("unsupported synthetic edit")
+        return table
     added = [e["row"] for e in edits]
     return added + rows if kind == "prepend" else rows + added
 
