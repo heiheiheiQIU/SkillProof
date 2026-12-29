@@ -112,3 +112,5 @@ result = evaluate(payload, reveal=False)
 [订单决策边界、最小性与对照实验](experiments/order_boundary.md) · python -m experiments.order_eval
 
 [主动诊断测试选择与固定顺序对照](experiments/diagnosis.md) · python -m diagnosis
+
+[邻近假设生成与三组对照](experiments/neighbors.md)

@@ -33,7 +33,7 @@ def split(group, signature):
 
 class Planner:
     """One original table. Each query starts afresh, never accumulates prior edits."""
-    def __init__(self, rows, depth=3):
+    def __init__(self, rows, depth=3, *, labels=LABELS, predict=rates, pool=(0, 59, 60, 100)):
         if type(depth) is not int or not 1 <= depth <= 3:
             raise ValueError("depth must be 1..3")
         status = validate(dict(taskId="SP-02", schemaVersion=1, columns=TASKS["SP-02"][0],
@@ -41,19 +41,20 @@ class Planner:
                                edit={"op": "append", "row": ["probe", 60]}))
         if status:
             raise ValueError(status)
-        self.base = rates(rows)
-        self.all = tuple(range(len(LABELS)))
+        self.labels = tuple(labels)
+        self.base = predict(rows)
+        self.all = tuple(range(len(self.labels)))
         self.tests = {}
         for size in range(1, depth+1):
             for student in sorted({r[0] for r in rows}):
-                for scores in product((0, 59, 60, 100), repeat=size):
+                for scores in product(pool, repeat=size):
                     edits = [[student, v] for v in scores]
-                    sig = rates(rows + edits)
+                    sig = predict(rows + edits)
                     partition = split(self.all, sig)
                     if len(partition) > 1:
                         self.tests.setdefault(partition, (edits, sig))
         self.pool = list(self.tests.values())
-        profiles = list(zip(*(sig for _, sig in self.pool))) if self.pool else [()] * len(LABELS)
+        profiles = list(zip(*(sig for _, sig in self.pool))) if self.pool else [()] * len(self.labels)
 
         def active(group):
             return len({profiles[i] for i in group}) > 1
@@ -91,7 +92,7 @@ class Planner:
     def next_test(self, observed, answers=()):
         group = tuple(i for i in self.all if self.base[i] == observed)
         for answer in (*answers, None):
-            names = [LABELS[i] for i in group]
+            names = [self.labels[i] for i in group]
             if not group:
                 return dict(status="unmodeled", remaining=[])
             if not self._active(group):
@@ -102,7 +103,7 @@ class Planner:
             if answer is None:
                 return dict(status="query", remaining=names, edits=edits,
                             expectedRows=str(Fraction(cost, len(group))),
-                            branches={str(sig[p[0]]): [LABELS[i] for i in p]
+                            branches={str(sig[p[0]]): [self.labels[i] for i in p]
                                       for p in split(group, sig)})
             group = tuple(i for i in group if sig[i] == answer)
 
